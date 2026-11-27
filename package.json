@@ -41,7 +41,7 @@
     "check": "npm run check:build-toolchain && npm run check:toolchain-package && npm run syntax && npm test && npm run test:build-toolchain && npm run test:toolchain-package && npm run build && npm run test:artifact && npm run test:browser"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "playwright": "1.65.1"
   }
 }
