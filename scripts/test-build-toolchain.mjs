@@ -427,6 +427,49 @@ test('Minimatch bounds globstar-parent amplification and preserves ordinary matc
   assert.equal(minimatch('outside/item.txt', 'safe/*.txt'), false)
 })
 
+test('Glob applies the same expansion bound to patterns and ignore patterns', async () => {
+  const directory = mkdtempSync(path.join(scratch, 'glob-ignore-'))
+  try {
+    writeFileSync(path.join(directory, 'fixture.txt'), 'ordinary matching control')
+    const payload = Array.from({ length: 14 }, (_, index) => `**/../x${index}/y${index}`).join('/')
+    const options = { cwd: directory, platform: 'posix' }
+    const expected = { name: 'RangeError', message: "optimizationLevel 2: too many patterns from '**/..'" }
+    assert.throws(() => glob.sync(payload, options), expected)
+    assert.throws(() => glob.sync('*', { ...options, ignore: [payload] }), expected)
+    assert.deepEqual(await glob('*.txt', { ...options, ignore: ['*.log'] }), ['fixture.txt'])
+  }
+  finally {
+    rmSync(directory, { recursive: true })
+  }
+})
+
+test('Minimatch bounds compilation and retained memory for repeated untrusted patterns', { timeout: 20_000 }, () => {
+  const output = execFileSync(process.execPath, [
+    '--max-old-space-size=128',
+    '--expose-gc',
+    '--input-type=module',
+    '-e',
+    `import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const { minimatch, Minimatch } = createRequire(process.argv[1])('minimatch');
+const pattern = Array(32_000).fill('*').join('/');
+const matcher = new Minimatch(pattern, { optimizationLevel: 2 });
+assert.equal(matcher.match(Array(32_000).fill('part').join('/')), true);
+global.gc();
+const before = process.memoryUsage().heapUsed;
+for (let index = 0; index < 32; index += 1) {
+  assert.equal(minimatch('no-match', '{1..5000}/unique-' + index, { optimizationLevel: 2 }), false);
+  global.gc();
+}
+assert.ok(process.memoryUsage().heapUsed - before < 16 * 1024 * 1024, 'Large compiled patterns must not accumulate in the global cache');
+assert.equal(minimatch('safe/item.txt', 'safe/*.txt'), true);
+assert.equal(minimatch('outside/item.txt', 'safe/*.txt'), false);
+process.stdout.write('bounded pattern compilation and cache');`,
+    path.join(npmRoot, 'package.json'),
+  ], { encoding: 'utf8', timeout: 15_000, maxBuffer: 64 * 1024 })
+  assert.equal(output, 'bounded pattern compilation and cache')
+})
+
 test('the real CLI preserves offline packing, locked installation and paired executable delivery', { timeout: 60_000 }, () => {
   const directory = mkdtempSync(path.join(scratch, 'cli-'))
   const packageRoot = path.join(directory, 'package')

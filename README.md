@@ -12,6 +12,10 @@ The project pins Node `26.13.1` and the independently locked npm `12.2.2` build 
 export PATH="$(node scripts/build-toolchain.mjs --print-bin):$PATH"
 ```
 
+The profile overrides `glob` and `minimatch` because npm's dependency ranges still select affected release lines. Their exact versions belong to the reviewed lock identity.
+
+Profile preparation currently stops at the `tar` audit. npm and pacote still depend on `tar` 7's Node stream API; the remaining fixes require [tar 8's new API](https://github.com/isaacs/node-tar/releases/tag/v8.0.0), whose compatibility with those consumers remains unresolved.
+
 Because the app is split into browser modules, run it from the explicit public web root:
 
 ```sh

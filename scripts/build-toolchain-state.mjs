@@ -126,8 +126,8 @@ export function verifyBuildToolchain(cli = selectedNpmCli()) {
   assert.equal(versions.npm, toolchainMetadata.npm)
   assert.equal(versions.glob, toolchainManifest.overrides.glob)
   assert.equal(versions.minimatch, toolchainManifest.overrides.minimatch)
-  assert.ok(stableVersionAtLeast(versions.glob, [14, 0, 2]))
-  assert.ok(stableVersionAtLeast(versions.minimatch, [11, 0, 1]))
+  assert.ok(stableVersionAtLeast(versions.glob, [14, 0, 6]))
+  assert.ok(stableVersionAtLeast(versions.minimatch, [11, 0, 8]))
   assert.ok([
     [6, 29, 1],
     [7, 30, 1],
