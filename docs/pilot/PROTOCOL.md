@@ -1,6 +1,6 @@
 # Instructor and student pilot protocol
 
-Status: prepared on 2026-09-12 and security-hardened on 2026-09-27. Human sessions have not been conducted. Participants are currently unavailable. Start with application 0.4.4 and the existing 0.4.1 scenario packs; source review remains 2026-08-27.
+Readiness source checked on 2026-12-03: application 0.4.6 at `a9cfd116ab2cb330fe9d9e35b5d3ca3e4afdf4be`, scenario catalog 0.4.1, content 2026-08-27.1, source review 2026-08-27. Maintained records contain zero human instructor and student sessions. Participant availability was last reported as unavailable and has not been reconfirmed for this session.
 
 ## Purpose and evidence
 
@@ -8,9 +8,31 @@ Test whether an instructor can set up a lesson, students can explain procedural 
 
 Keep three evidence categories distinct: human observation, facilitator interpretation, and synthetic application rehearsal. Only the first supports statements about student experience. The [interim evaluation](EVALUATION.md) records the preparation findings; use the [blank observation sheet](OBSERVATION-SHEET.md) for actual sessions.
 
+## Smallest first session
+
+Book one instructor and one student for the existing 30-minute Jurisdiction and Removal lesson. The instructor facilitates, operates the defense, and records observations; the student operates the plaintiff. This covers one learner role. Student defense play, independent observation, other packs, timed play, and broader learning or balance claims remain untested.
+
+Run the verified 0.4.6 source in a dedicated browser profile. Serve its `public/` directory over loopback from that checkout:
+
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1 --directory public
+```
+
+Open `http://127.0.0.1:4173`. Use `jurisdiction-removal-30`, seed `jurisdiction-removal-30-v1`, one round, plaintiff/defense budgets 5/3, and Study mode. The 5-minute briefing, 18-minute play, and 7-minute debrief are planning targets. Record actual elapsed time, assistance, and any stopped or incomplete task; a valid early dismissal is an observed outcome.
+
+The minimum evidence is one private observation sheet recording:
+
+- Actual instructor/student counts; source, app/content versions, pack, seed, mode, and input method.
+- Setup time, task completion and help levels, play/reflection/debrief time, and time spent searching or exchanging cards, with exchange counts.
+- Paraphrased evidence of the student's original rule/fact explanation and response to one changed fact; any keyboard or control difficulty encountered.
+- The instructor's assessment of whether the ruling and post-round evidence supported discussion, plus one concrete issue or an explicit report that none was observed.
+- Confirmation of local-data cleanup and the agreed private-note retention date.
+
+**Handoff dependency:** the facilitator confirms an agreed session time and the two available roles, then supplies reviewed aggregate observations. Share roles and availability for scheduling; keep identities, completed sheets, learner writing, and replays in facilitator-controlled private storage. The first session supplies initial human evidence; subsequent fixes, retests, coverage, and the final evaluation follow the observations.
+
 ## Before inviting a session
 
-- Identify a facilitator and available instructor/student roles. A small first run can use one instructor and two students sharing a device; record actual role counts, not an assumed sample. A person testing both roles is one participant and must be described that way.
+- Identify a facilitator and available instructor/student roles. The first run can use one instructor and one student sharing a device as above; a second student can operate the defense in a later run. Record actual role counts, not an assumed sample. A person testing both roles is one participant and must be described that way.
 - Arrange the session directly with participants. This protocol does not authorize unsolicited messages or public disclosure of their work.
 - Explain: participation is voluntary, the activity is formative, and stopping or using an alternative input method is allowed. Do not collect names, contact details, student IDs, grades, disability/diagnosis details, or audio/video recordings.
 - Use a dedicated browser profile or private window on the validated build. Check local storage works before play. The app has no submission endpoint. Hosting the build for other devices needs a separately approved delivery route.

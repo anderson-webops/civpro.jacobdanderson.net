@@ -8,6 +8,16 @@ Human instructor sessions: 0. Human student sessions: 0. The user explicitly sai
 
 The [protocol](PROTOCOL.md) and [observation sheet](OBSERVATION-SHEET.md) prepare the next human sessions. The existing instructor guide, quickstart, 15 packs, seeded replay, and round assessment remain the teaching surfaces.
 
+## Readiness recheck: 2026-12-03
+
+Maintained source `a9cfd116ab2cb330fe9d9e35b5d3ca3e4afdf4be` identifies application 0.4.6, scenario catalog 0.4.1, content 2026-08-27.1, and source review 2026-08-27. A review of the maintained pilot records found no newer human observations. Recorded instructor sessions remain 0 and student sessions remain 0; availability for a new session awaits confirmation.
+
+A targeted synthetic browser run used the ordinary `jurisdiction-removal-30` lesson, seed `jurisdiction-removal-30-v1`, Study mode, and the Interstate Tire Failure case with TireCo Manufacturing. It completed one committed prediction, intentional nonresponse, revision and altered-fact prediction, discovery, trial-ready assessment, and the one-round session. The route used five budget-neutral card exchanges, recorded zero wrong moves, and finished with plaintiff/defense budgets 1/2 from initial budgets 5/3. The one-attack pack moved directly into discovery after the completed ruling cycle.
+
+Ordinary manual-save and autosave recovery both preserved the unfinished draft. Prediction focus stayed in the learning panel; persistent balance history omitted the synthetic writing. Shared-device cleanup removed all game storage keys after confirmation. Pilot documentation checks also passed. These are focused technical checks; the synthetic answers, exchanges, and execution time provide no human learning, pacing, or balance result.
+
+The [smallest first session](PROTOCOL.md#smallest-first-session) now requires one instructor, one student, one agreed 30-minute booking, and a private observation sheet with actual timing, assistance, search/exchange effort, altered-fact reasoning, assessment usefulness, and cleanup. The instructor also facilitates and plays defense, so independent observation and student defense experience remain outside this first run. The next evidence dependency is the confirmed booking and reviewed, nonidentifying observations from that actual session. Completed sheets, written answers, identities, and learner replays stay outside this public repository.
+
 ## Rehearsal observations and changes
 
 | Finding | Observed or inspected baseline evidence | Candidate change | Verification |
