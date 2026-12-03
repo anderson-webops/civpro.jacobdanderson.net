@@ -8,6 +8,14 @@ import { fileURLToPath } from 'node:url'
 
 export const toolchainSource = fileURLToPath(new URL('../build-toolchain/', import.meta.url))
 export const toolchainMetadata = JSON.parse(readFileSync(path.join(toolchainSource, 'UPSTREAM.json'), 'utf8'))
+export const toolchainInputs = [
+  'package.json',
+  'package-lock.json',
+  '.npmrc',
+  'UPSTREAM.json',
+  toolchainMetadata.archive,
+  toolchainMetadata.tarAdapter.archive,
+]
 const toolchainManifest = JSON.parse(readFileSync(path.join(toolchainSource, 'package.json'), 'utf8'))
 
 export function sha256(bytes) {
@@ -87,13 +95,7 @@ export function verifyBuildToolchain(cli = selectedNpmCli()) {
   const npmRoot = path.resolve(path.dirname(realpathSync(cli)), '..')
   const prefix = path.resolve(npmRoot, '../..')
   const verifiedFiles = new Map()
-  for (const name of [
-    'package.json',
-    'package-lock.json',
-    '.npmrc',
-    'UPSTREAM.json',
-    toolchainMetadata.archive,
-  ]) {
+  for (const name of toolchainInputs) {
     const installed = path.join(prefix, name)
     const bytes = regularFileBytes(installed, `Toolchain input must be a regular file: ${name}`)
     assert.ok(bytes.equals(readFileSync(path.join(toolchainSource, name))), `Toolchain input differs: ${name}`)
@@ -101,6 +103,8 @@ export function verifyBuildToolchain(cli = selectedNpmCli()) {
   }
   assert.equal(sha256(verifiedFiles.get(path.join(prefix, 'package-lock.json'))), toolchainMetadata.lockSha256)
   assert.equal(sha256(verifiedFiles.get(path.join(prefix, toolchainMetadata.archive))), toolchainMetadata.archiveSha256)
+  const adapter = toolchainMetadata.tarAdapter
+  assert.equal(sha256(verifiedFiles.get(path.join(prefix, adapter.archive))), adapter.archiveSha256)
   for (const entry of toolchainMetadata.files) {
     const relative = entry.path.slice('package/'.length)
     assert.ok(entry.path.startsWith('package/') && !relative.split('/').includes('..'))
@@ -111,7 +115,23 @@ export function verifyBuildToolchain(cli = selectedNpmCli()) {
   }
   const require = createRequire(path.join(npmRoot, 'package.json'))
   const lock = JSON.parse(verifiedFiles.get(path.join(prefix, 'package-lock.json')).toString('utf8'))
-  const versions = {}
+  const tar = dependencyManifestBytes(require, 'tar', prefix, lock)
+  const adapterRoot = path.join(prefix, tar.location)
+  assert.equal(lock.packages[tar.location].resolved, toolchainManifest.dependencies.tar)
+  for (const [name, digest] of Object.entries(adapter.files)) {
+    const bytes = name === 'package.json'
+      ? tar.bytes
+      : regularFileBytes(path.join(adapterRoot, name), 'tar adapter source must be regular')
+    assert.equal(sha256(bytes), digest, `tar adapter file differs: ${name}`)
+  }
+  const adapterManifest = JSON.parse(tar.bytes.toString('utf8'))
+  const engine = dependencyManifestBytes(createRequire(path.join(adapterRoot, 'package.json')), 'tar-engine', prefix, lock)
+  const { name: engineName, version: engineVersion } = JSON.parse(engine.bytes.toString('utf8'))
+  assert.equal(engineName, 'tar')
+  assert.equal(engineVersion, lock.packages[engine.location].version)
+  assert.equal(`npm:tar@${engineVersion}`, adapterManifest.dependencies['tar-engine'])
+  assert.ok(stableVersionAtLeast(engineVersion, [8, 1, 1], true))
+  const versions = { tar: engineVersion }
   for (const name of ['npm', 'glob', 'minimatch', 'undici']) {
     const { bytes, location } = name === 'npm'
       ? {

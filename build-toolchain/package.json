@@ -7,10 +7,12 @@
     "npm": ">=11.20.0 <13"
   },
   "dependencies": {
-    "npm": "file:vendor/npm-12.2.2-webops.1.tgz"
+    "npm": "file:vendor/npm-12.2.2-webops.1.tgz",
+    "tar": "file:vendor/npm-tar-adapter-1.0.0.tgz"
   },
   "overrides": {
     "glob": "15.0.0",
-    "minimatch": "11.0.10"
+    "minimatch": "11.0.10",
+    "tar": "$tar"
   }
 }

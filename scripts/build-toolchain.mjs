@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { chmodSync, constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { sha256, toolchainMetadata, toolchainSource, verifyBuildToolchain } from './build-toolchain-state.mjs'
+import { sha256, toolchainInputs, toolchainMetadata, toolchainSource, verifyBuildToolchain } from './build-toolchain-state.mjs'
 
 const repositoryRoot = path.resolve(import.meta.dirname, '..')
 const argumentsList = process.argv.slice(2)
@@ -21,6 +21,7 @@ assert.ok(!process.getuid || process.getuid() !== 0, 'Prepare build tools as an 
 assert.equal(process.version, `v${toolchainMetadata.node}`, 'Select the pinned Node before bootstrap')
 assert.equal(sha256(readFileSync(path.join(toolchainSource, 'package-lock.json'))), toolchainMetadata.lockSha256)
 assert.equal(sha256(readFileSync(path.join(toolchainSource, toolchainMetadata.archive))), toolchainMetadata.archiveSha256)
+assert.equal(sha256(readFileSync(path.join(toolchainSource, toolchainMetadata.tarAdapter.archive))), toolchainMetadata.tarAdapter.archiveSha256)
 
 function run(executable, args, cwd, env, quiet = true) {
   return new Promise((resolve, reject) => {
@@ -84,13 +85,7 @@ const prefix = mkdtempSync(path.join(realpathSync(base), `${toolchainMetadata.pr
 chmodSync(prefix, 0o700)
 try {
   mkdirSync(path.join(prefix, 'vendor'))
-  for (const name of [
-    'package.json',
-    'package-lock.json',
-    '.npmrc',
-    'UPSTREAM.json',
-    toolchainMetadata.archive,
-  ])
+  for (const name of toolchainInputs)
     copyFileSync(path.join(toolchainSource, name), path.join(prefix, name), constants.COPYFILE_EXCL)
   await run(process.execPath, [
     seedCli,

@@ -2093,5 +2093,13 @@
       "sha256": "021d7be9d47b80afe8644d634990c01d30f914610a7061f729d82713ad26e84a"
     }
   ],
-  "lockSha256": "a20532762f865a99cace128fa7146c05fc825383703df660464dc4c3085322ef"
+  "lockSha256": "f649b1954e13eaddb80b119f540823f458402372181af200214ede9c0b46cdac",
+  "tarAdapter": {
+    "archive": "vendor/npm-tar-adapter-1.0.0.tgz",
+    "archiveSha256": "9754ce108a5149fe88fbe5cb424825b05878f16749fdf324b6ee1338a90a8df1",
+    "files": {
+      "index.cjs": "e211d9527c258e98738888fefe338f42b2b4fb3da4594ac1f3ea8ec6d6eacefe",
+      "package.json": "0b83adaf7f16d8a0beb29e63ac2c7f3ede208f2463a32a55c992ed4cee23f1c7"
+    }
+  }
 }

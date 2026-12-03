@@ -14,7 +14,7 @@ export PATH="$(node scripts/build-toolchain.mjs --print-bin):$PATH"
 
 The profile overrides `glob` and `minimatch` because npm's dependency ranges still select affected release lines. Their exact versions belong to the reviewed lock identity.
 
-Profile preparation currently stops at the `tar` audit. npm and pacote still depend on `tar` 7's Node stream API; the remaining fixes require [tar 8's new API](https://github.com/isaacs/node-tar/releases/tag/v8.0.0), whose compatibility with those consumers remains unresolved.
+The locked profile uses tar 8.1.1 through a small adapter for npm's Node stream API. The build checks reproduce the adapter archive from its source and verify the installed adapter and tar engine against the lock.
 
 Because the app is split into browser modules, run it from the explicit public web root:
 
@@ -60,7 +60,7 @@ Deck order comes from a named seed. Starting the same pack with the same seed re
 - Export a portable JSON replay containing the seed, exact state, structured docket events, and completed assessments.
 - Import that replay to restore the precise phase, hands, budgets, case state, docket, and assessment.
 
-Every new snapshot records app version `0.4.6`, content version `2026-08-27.1`, and source revision `2026-08-27`. Compatible 0.4.0 through 0.4.5 snapshots remain accepted. Replay import validates these versions, the schema, known game identifiers, judge-tone enum, size, and text safety before restoring state. Imported and loaded timers remain paused until the next timed action. Turning Study mode or No timer off starts a fresh window for the current timed step. Draft reasoning is autosaved before commitment and is private session content.
+Every new snapshot records app version `0.4.7`, content version `2026-08-27.1`, and source revision `2026-08-27`. Compatible 0.4.0 through 0.4.6 snapshots remain accepted. Replay import validates these versions, the schema, known game identifiers, judge-tone enum, size, and text safety before restoring state. Imported and loaded timers remain paused until the next timed action. Turning Study mode or No timer off starts a fresh window for the current timed step. Draft reasoning is autosaved before commitment and is private session content.
 
 ## Staged Learning Lifecycle
 
@@ -111,7 +111,7 @@ npm run build
 
 `public/_headers` supplies a static-host security policy. `deploy/nginx.conf.example` provides the equivalent direct Nginx contract with private-path gates. These files do not authorize or perform a live deployment.
 
-Release identity is three-part: package/app version `0.4.6`, content version `2026-08-27.1`, and source revision `2026-08-27`. The unchanged scenario catalog remains version `0.4.1`. A version tag is created only after `npm run audit` and `npm run check` pass from the locked dependency tree.
+Release identity is three-part: package/app version `0.4.7`, content version `2026-08-27.1`, and source revision `2026-08-27`. The unchanged scenario catalog remains version `0.4.1`. A version tag is created only after `npm run audit` and `npm run check` pass from the locked dependency tree.
 
 ## Privacy and Public Boundary
 

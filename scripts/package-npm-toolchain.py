@@ -49,6 +49,25 @@ def rebuild(source_path, metadata):
     return output.getvalue(), retained
 
 
+def rebuild_adapter(directory):
+    source = directory / "adapters/tar"
+    files = {name: (source / name).read_bytes() for name in ("index.cjs", "package.json")}
+    manifest = json.loads(files["package.json"])
+    output = io.BytesIO()
+    with gzip.GzipFile(fileobj=output, mode="wb", compresslevel=6, mtime=0, filename="") as compressed:
+        with tarfile.open(fileobj=compressed, mode="w|") as archive:
+            for name, content in files.items():
+                entry = tarfile.TarInfo(f"package/{name}")
+                entry.size = len(content)
+                archive.addfile(entry, io.BytesIO(content))
+    payload = output.getvalue()
+    return payload, {
+        "archive": f"vendor/npm-tar-adapter-{manifest['version']}.tgz",
+        "archiveSha256": hashlib.sha256(payload).hexdigest(),
+        "files": {name: hashlib.sha256(content).hexdigest() for name, content in files.items()},
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("upstream", type=Path)
@@ -63,7 +82,11 @@ def main():
     payload, files = rebuild(args.upstream, metadata)
     archive = directory / str(archive_name)
     digest = hashlib.sha256(payload).hexdigest()
+    adapter_payload, adapter = rebuild_adapter(directory)
+    adapter_archive = directory / adapter["archive"]
     if args.check:
+        if adapter != metadata["tarAdapter"] or adapter_payload != adapter_archive.read_bytes():
+            raise ValueError("tar adapter does not reproduce the reviewed source")
         if payload != archive.read_bytes() or files != metadata["files"] or digest != metadata["archiveSha256"]:
             raise ValueError("toolchain archive does not reproduce the reviewed upstream source")
         if hashlib.sha256((directory / "package-lock.json").read_bytes()).hexdigest() != metadata["lockSha256"]:
@@ -71,6 +94,8 @@ def main():
     else:
         archive.parent.mkdir(exist_ok=True)
         archive.write_bytes(payload)
+        adapter_archive.write_bytes(adapter_payload)
+        metadata["tarAdapter"] = adapter
         metadata["archiveSha256"] = digest
         metadata["files"] = files
         if (directory / "package-lock.json").exists():
